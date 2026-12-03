@@ -1,7 +1,7 @@
 //! Package repository management for SigmaOS.
 //!
 //! Manages repository definitions, sync operations, and package queries.
-//! Inspired by Arch Linux's pacman repository handling.
+//! SigmaOS-native component's pacman repository handling.
 
 use std::collections::HashMap;
 use std::fmt;
