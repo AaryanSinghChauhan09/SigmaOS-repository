@@ -85,7 +85,9 @@ impl RepoManager {
     }
 
     pub fn remove_repo(&mut self, name: &str) -> Result<(), RepoError> {
-        self.repos.remove(name).ok_or_else(|| RepoError::RepoNotFound(name.to_string()))?;
+        self.repos
+            .remove(name)
+            .ok_or_else(|| RepoError::RepoNotFound(name.to_string()))?;
         Ok(())
     }
 
@@ -102,12 +104,16 @@ impl RepoManager {
     }
 
     pub fn sync_repo(&mut self, name: &str) -> Result<(), RepoError> {
-        let repo = self.repos.get_mut(name)
+        let repo = self
+            .repos
+            .get_mut(name)
             .ok_or_else(|| RepoError::RepoNotFound(name.to_string()))?;
-        repo.last_sync = Some(std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_secs());
+        repo.last_sync = Some(
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs(),
+        );
         repo.package_count += 1; // Simulate package discovery
         Ok(())
     }
@@ -170,7 +176,8 @@ mod tests {
     fn test_sync_repo_aaa() {
         // Arrange
         let mut mgr = RepoManager::new();
-        mgr.add_repo(Repository::new("core", "https://repo.example.com/core")).unwrap();
+        mgr.add_repo(Repository::new("core", "https://repo.example.com/core"))
+            .unwrap();
 
         // Act
         let res = mgr.sync_repo("core");

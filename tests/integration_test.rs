@@ -7,7 +7,8 @@ use sigmaos_repository::{RepoManager, Repository};
 fn crate_links_and_runs() {
     // Arrange
     let mut mgr = RepoManager::new();
-    mgr.add_repo(Repository::new("core", "https://repo.example.com/core")).unwrap();
+    mgr.add_repo(Repository::new("core", "https://repo.example.com/core"))
+        .unwrap();
 
     // Act
     let res = mgr.sync_repo("core");
