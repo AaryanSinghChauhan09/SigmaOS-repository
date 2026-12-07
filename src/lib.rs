@@ -3,6 +3,7 @@
 //! Manages repository definitions, sync operations, and package queries.
 //! SigmaOS-native component's pacman repository handling.
 
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fmt;
 pub mod sigmarepositorymanager;
@@ -15,6 +16,7 @@ pub enum RepoError {
     RepoNotFound(String),
     InvalidUrl,
     SyncFailed(String),
+    Io(String),
 }
 
 impl fmt::Display for RepoError {
@@ -25,6 +27,7 @@ impl fmt::Display for RepoError {
             Self::RepoNotFound(n) => write!(f, "repository not found: {n}"),
             Self::InvalidUrl => write!(f, "invalid repository URL"),
             Self::SyncFailed(n) => write!(f, "sync failed for {n}"),
+            Self::Io(m) => write!(f, "io error: {m}"),
         }
     }
 }
@@ -32,12 +35,14 @@ impl fmt::Display for RepoError {
 impl std::error::Error for RepoError {}
 
 /// Repository definition.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Repository {
     pub name: String,
     pub url: String,
     pub enabled: bool,
     pub last_sync: Option<u64>,
+    /// Measured sync latency in milliseconds (real probe).
+    pub response_ms: Option<u64>,
     pub package_count: usize,
 }
 
@@ -48,6 +53,7 @@ impl Repository {
             url: url.into(),
             enabled: true,
             last_sync: None,
+            response_ms: None,
             package_count: 0,
         }
     }
@@ -64,7 +70,7 @@ impl Repository {
 }
 
 /// Repository manager.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct RepoManager {
     repos: HashMap<String, Repository>,
 }
@@ -116,6 +122,44 @@ impl RepoManager {
         );
         repo.package_count += 1; // Simulate package discovery
         Ok(())
+    }
+
+    /// Enable or disable a repository.
+    pub fn set_enabled(&mut self, name: &str, enabled: bool) -> Result<(), RepoError> {
+        let r = self
+            .repos
+            .get_mut(name)
+            .ok_or_else(|| RepoError::RepoNotFound(name.to_string()))?;
+        r.enabled = enabled;
+        Ok(())
+    }
+
+    /// Record a real sync measurement (timestamp + latency).
+    pub fn record_sync(&mut self, name: &str, ms: u64) -> Result<(), RepoError> {
+        let r = self
+            .repos
+            .get_mut(name)
+            .ok_or_else(|| RepoError::RepoNotFound(name.to_string()))?;
+        r.last_sync = Some(
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs(),
+        );
+        r.response_ms = Some(ms);
+        Ok(())
+    }
+
+    /// Persist manager state as JSON.
+    pub fn save_to(&self, path: impl AsRef<std::path::Path>) -> Result<(), RepoError> {
+        let data = serde_json::to_string_pretty(self).map_err(|e| RepoError::Io(e.to_string()))?;
+        std::fs::write(path, data).map_err(|e| RepoError::Io(e.to_string()))
+    }
+
+    /// Load persisted state.
+    pub fn load_from(path: impl AsRef<std::path::Path>) -> Result<Self, RepoError> {
+        let data = std::fs::read_to_string(path).map_err(|e| RepoError::Io(e.to_string()))?;
+        serde_json::from_str(&data).map_err(|e| RepoError::Io(e.to_string()))
     }
 
     pub fn sync_all(&mut self) -> Result<(), RepoError> {
