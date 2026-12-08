@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! Package repository management for SigmaOS.
 //!
 //! Manages repository definitions, sync operations, and package queries.
