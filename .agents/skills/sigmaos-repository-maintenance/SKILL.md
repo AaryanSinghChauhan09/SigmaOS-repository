@@ -1,6 +1,6 @@
 ---
 name: sigmaos-repository-maintenance
-description: Maintain SigmaOS-repository (system): Package repository management with sync operations and package queries
+description: "Maintain SigmaOS-repository (system): Package repository management with sync operations and package queries"
 ---
 
 # SigmaOS-repository Maintenance & Parity Skill
