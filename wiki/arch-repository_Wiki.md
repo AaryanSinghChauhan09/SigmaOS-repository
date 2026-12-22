@@ -4,7 +4,7 @@ Package repository management with sync operations and package queries
 
 ## Component contract
 
-- **Provides:** repository-management, package-repos, sync-operations
+- **Provides:** `repository-management`, `package-repos`, `sync-operations`
 - **Maturity:** Implemented
 - **Language:** rust
 
