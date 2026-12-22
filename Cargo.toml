@@ -2,7 +2,7 @@
 name = "sigmaos-repository"
 version = "0.1.0"
 edition = "2021"
-description = "Package repository management for SigmaOS"
+description = "Package repository management with sync operations and package queries"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-repository"
 
